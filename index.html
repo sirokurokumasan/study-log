@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>学習時間ノート</title>
+<meta name="description" content="7科目の勉強時間を記録し、週と月の学習量を見える化するアプリ">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-title" content="学習ノート">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1b4fb8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1730);--ink:light-dark(#14203d,#eef2fb);--sub:light-dark(#56617a,#a9b4cf);
+--line:light-dark(#d5dae5,#2f3b5e);--field:light-dark(#ffffff,#16213d);--soft:light-dark(#f1f3f7,#16213d);
+--band:light-dark(#1b4fb8,#17356f);--mark:#ffdf3d;--bad:light-dark(#b3231f,#ff9c96);
+--h1:light-dark(#cce3fd,#1b3a6b);--h2:light-dark(#9dc8f7,#1757ac);--h3:light-dark(#6aabf1,#2370cd);--h4:light-dark(#2370cd,#6aabf1);--h5:light-dark(#0f4a96,#b6d5f8);
+--t3:light-dark(#14203d,#ffffff);--t4:light-dark(#ffffff,#0f1730);
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#008a17,#0aac23);--s7:light-dark(#6a4ce2,#9887ef)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,p{margin:0}h1{font-size:16px;font-weight:700}h2{font-size:21px;font-weight:900;line-height:1.3}
+button,input,select{font:inherit;color:inherit;border-radius:8px}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.wrap{max-width:1120px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+header{background:var(--band);color:#fff;padding-block:calc(14px + env(safe-area-inset-top,0px)) 16px}
+header :focus-visible{outline-color:#fff}
+.mon{display:flex;align-items:center;gap:4px;margin-top:6px}
+.mon strong{font-size:32px;font-weight:900;line-height:1.1;margin-right:auto;white-space:nowrap}
+.nav{border:0;background:none;min-width:44px;height:44px;padding:0 8px;font-weight:700}
+.nav svg{display:block;margin:auto}
+#sum{font-size:16px}#sum b{font-size:21px;font-weight:900}
+main{display:grid;gap:36px;padding-block:14px calc(48px + env(safe-area-inset-bottom,0px))}
+#note{background:var(--mark);color:#14203d;padding:10px 0;font-size:15px}
+.cal,.dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow{text-align:center;font-size:13px;color:var(--sub);margin-bottom:4px}
+.cal button{height:50px;border:0;padding:4px 0 3px;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:space-between;line-height:1.2}
+.cal i{font-style:normal;font-size:15px;font-weight:700;padding:0 5px;border-radius:3px}
+.cal small{font-size:13px}
+.cal .out:not([aria-pressed=true]){opacity:.45}
+.cal .now i{background:var(--mark);color:#14203d}
+.cal [aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--ink);z-index:1}
+.l1{background:var(--h1)!important}.l2{background:var(--h2)!important}.l3{background:var(--h3)!important;color:var(--t3)}.l4{background:var(--h4)!important;color:var(--t4)}.l5{background:var(--h5)!important;color:var(--t4)}
+.key{display:flex;gap:3px;align-items:center;justify-content:flex-end;font-size:13px;color:var(--sub);margin-top:10px}
+.key i{width:20px;height:12px;border-radius:3px}.key span{margin-inline:4px}
+form{margin-top:20px;display:grid;gap:12px}
+label{font-size:14px;font-weight:700;display:block;margin-bottom:4px}
+select,input{width:100%;height:48px;border:1.5px solid var(--sub);background:var(--field);padding:0 12px;font-size:17px}
+select{appearance:none;-webkit-appearance:none;padding-right:40px}
+.sel{position:relative}.sel svg{position:absolute;right:14px;top:18px;pointer-events:none}
+.num{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.unit{display:flex;border:1.5px solid var(--sub);border-radius:8px;overflow:hidden}
+.unit button{border:0;border-radius:0;background:var(--field);min-width:56px;height:45px;font-weight:700}
+.unit [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pre{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.pre button{height:44px;border:0;background:var(--soft);font-weight:700;font-size:15px;padding:0}
+.go{display:flex;gap:8px}.go button{height:52px;border:0;font-weight:900;font-size:17px;flex:1}
+#save{background:var(--mark);color:#14203d;flex:2}#save:disabled{opacity:.5}#stop{background:var(--soft)}
+#err{color:var(--bad);font-size:15px;font-weight:700}#err:empty{display:none}
+ul{list-style:none;margin:0;padding:0}
+#day{margin-top:16px}
+#day li{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);min-height:52px}
+#day li.ed{background:var(--soft)}
+#day span{flex:1;line-height:1.3}#day button{border:0;background:none;height:44px;padding:0 8px;font-size:15px;text-decoration:underline;text-underline-offset:3px;flex:none}
+.dot{width:12px;height:12px;border-radius:3px;flex:none}
+.empty{color:var(--sub);font-size:15px}
+.top{display:flex;align-items:center}.top h2{margin-right:auto}
+.big{font-size:40px;font-weight:900;line-height:1.1;margin-top:4px}.big small{font-size:18px}
+.cmp{color:var(--sub);font-size:15px;min-height:23px}
+.bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px}
+.bars button{border:0;background:none;padding:0 0 4px;display:grid;grid-template-rows:190px auto;text-align:center}
+.col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-bottom:1.5px solid var(--sub);gap:2px}
+.col em{font-style:normal;font-size:14px;font-weight:700;line-height:1.5}
+.col i{display:block;width:70%;max-width:34px}.col em+i{border-radius:4px 4px 0 0}
+.bars span{font-size:14px;line-height:1.3;padding-top:5px}.bars [aria-pressed=true] span{font-weight:900;background:var(--ink);color:var(--bg);border-radius:0 0 6px 6px;padding-bottom:3px}
+.list{margin-top:16px}
+.list li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding-block:5px}
+.list b{font-weight:700}.list .z{color:var(--sub)}
+.list .tr{grid-column:2/4;height:10px}.list .tr i{display:block;height:100%;border-radius:0 4px 4px 0;min-width:2px}
+#toast{position:fixed;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top,0px));max-width:420px;margin:auto;background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 8px 6px 16px;display:flex;align-items:center;min-height:52px;z-index:5;box-shadow:0 0 0 1px var(--bg)}
+#toast[hidden],[hidden]{display:none!important}#toast span{flex:1}#toast button{border:0;background:none;height:44px;font-weight:900;text-decoration:underline;flex:none}
+#hint{background:var(--mark);color:#14203d;padding:12px 0;font-size:15px}
+.bk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.bk button{height:48px;border:0;background:var(--soft);font-weight:700;padding:0 4px}
+#bs{margin-top:8px;font-size:15px}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;padding-top:24px}.right{display:grid;gap:44px;align-content:start}.cal button{height:58px}}
+@media(max-width:859px){.right{display:grid;gap:40px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>学習時間ノート</h1>
+  <div class="mon"><strong id="mon"></strong>
+    <button class="nav" id="today" type="button">今日</button>
+    <button class="nav" id="pm" type="button" aria-label="前の月"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="3"><path d="M13 3 6 10l7 7"/></svg></button>
+    <button class="nav" id="nm" type="button" aria-label="次の月"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="3"><path d="m7 3 7 7-7 7"/></svg></button></div>
+  <p id="sum"></p>
+</div></header>
+<div id="hint" hidden><div class="wrap"><b>先にホーム画面へ追加してください。</b><br>共有ボタン →「ホーム画面に追加」を選び、できたアイコンから開いて記録します。Safariで付けた記録は、アイコンから開いたアプリには引き継がれません。</div></div>
+<div id="note" role="status" hidden><div class="wrap"></div></div>
+<main class="wrap">
+  <section aria-label="記録">
+    <div class="dow" aria-hidden="true"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+    <div class="cal" id="cal"></div>
+    <div class="key"><span>1時間未満</span><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><i class="l5"></i><span>4時間以上</span></div>
+    <form id="f" novalidate>
+      <h2 id="fd"></h2>
+      <div><label for="sub">科目</label><div class="sel"><select id="sub"></select><svg width="14" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m1 3 6 6 6-6"/></svg></div></div>
+      <div><label for="n">勉強した時間</label>
+        <div class="num"><input id="n" inputmode="decimal" autocomplete="off" placeholder="例 90">
+        <div class="unit" role="group" aria-label="単位"><button type="button" data-u="m">分</button><button type="button" data-u="h">時間</button></div></div>
+        <div class="pre" id="pre"></div></div>
+      <p id="err" role="alert"></p>
+      <div class="go"><button type="button" id="stop" hidden>やめる</button><button id="save" disabled>記録する</button></div>
+    </form>
+    <ul id="day"></ul>
+  </section>
+  <div class="right">
+    <section aria-label="週の学習時間">
+      <div class="top"><h2 id="wk"></h2>
+        <button class="nav" id="pw" type="button" aria-label="前の週"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="3"><path d="M13 3 6 10l7 7"/></svg></button>
+        <button class="nav" id="nw" type="button" aria-label="次の週"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="3"><path d="m7 3 7 7-7 7"/></svg></button></div>
+      <p class="big" id="wt"></p><p class="cmp" id="wc"></p>
+      <div class="bars" id="bars"></div><ul class="list" id="wl"></ul>
+    </section>
+    <section aria-label="月の科目別学習時間">
+      <h2 id="mh"></h2><p class="big" id="mt"></p><p class="cmp" id="mc"></p>
+      <ul class="list" id="ml"></ul>
+    </section>
+    <section aria-label="バックアップ">
+      <h2>バックアップ</h2>
+      <p class="empty">記録はこの端末の中だけに保存されます。機種変更や故障に備えて、ときどきファイルに書き出してください。</p>
+      <div class="bk"><button type="button" id="ex">書き出す</button><button type="button" id="im">読み込む</button></div>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+      <p class="cmp" id="bs" role="status"></p>
+    </section>
+  </div>
+</main>
+<div id="toast" role="status" hidden><span></span><button type="button">元に戻す</button></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+// 科目IDは保存データが参照するため変更しないこと
+const SUB=[['keiei','企業経営理論'],['zaimu','財務・会計'],['unei','運用管理'],['joho','経営情報'],['homu','経営法務'],['keizai','経済学・経済政策'],['chusho','中小企業経営・政策']];
+const IDX=Object.fromEntries(SUB.map((s,i)=>[s[0],i]));
+const W='日月火水木金土';
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dt=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
+const add=(k,n)=>{const d=dt(k);d.setDate(d.getDate()+n);return key(d)};
+const sun=k=>add(k,-dt(k).getDay());
+const now=()=>key(new Date());
+const hm=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
+const long=m=>{const h=Math.floor(m/60),r=m%60;return h&&r?h+'時間'+r+'分':h?h+'時間':r+'分'};
+const bigHtml=m=>long(m).replace(/(時間|分)/g,'<small>$1</small>');
+const md=k=>{const d=dt(k);return (d.getMonth()+1)+'月'+d.getDate()+'日（'+W[d.getDay()]+'）'};
+const total=r=>r.reduce((a,x)=>a+x.min,0);
+const pref={get(k){try{return localStorage.getItem('sl-'+k)}catch{return null}},set(k,v){try{localStorage.setItem('sl-'+k,v)}catch{}}};
+
+let sel=now(),seenToday=sel,rows=[],loaded=false,store=null,editing=null,unit=pref.get('unit')==='h'?'h':'m',busy=false;
+const cache={};let stopSub=null,subKey='',timer=0;
+
+function range(){const f=sel.slice(0,8)+'01',s=sun(f);return{first:f,start:s,from:add(s,-7),to:add(s,41)}}
+function note(t){$('note').hidden=!t;$('note').firstElementChild.textContent=t||''}
+
+function watch(){
+  const r=range();if(!store||subKey===r.from)return;
+  subKey=r.from;stopSub?.();clearTimeout(timer);
+  rows=cache[subKey]||[];loaded=!!cache[subKey];
+  const k=subKey;
+  timer=setTimeout(()=>note('データの最新状態を確認できていません。通信状況をご確認ください。'),10000);
+  stopSub=store.watch(r.from,r.to,(list,fresh)=>{
+    if(k!==subKey)return;
+    rows=list.filter(x=>x.subject in IDX&&Number.isFinite(x.min)&&x.min>0&&typeof x.date==='string');
+    cache[k]=rows;loaded=loaded||fresh||rows.length>0;
+    if(fresh){clearTimeout(timer);note('')}
+    render();
+  },()=>{clearTimeout(timer);note('データに接続できません。ページを開き直してください。')});
+}
+
+function render(){
+  const r=range(),t=now(),m=sel.slice(0,7),by={};
+  for(const x of rows)(by[x.date]??=[]).push(x);
+  const sumOf=k=>total(by[k]||[]);
+  const d=dt(sel),mrows=rows.filter(x=>x.date.startsWith(m)),mt=total(mrows);
+  const days=new Set(mrows.map(x=>x.date)).size;
+  $('mon').textContent=d.getFullYear()+'年'+(d.getMonth()+1)+'月';
+  $('sum').innerHTML=loaded?'今月の合計 <b>'+long(mt)+'</b>':'読み込み中…';
+  if(m!==t.slice(0,7)&&loaded)$('sum').innerHTML='この月の合計 <b>'+long(mt)+'</b>';
+
+  const foc=document.activeElement?.closest?.('[data-d]'),fbox=foc?.parentElement.id,fday=foc?.dataset.d;
+  const last=key(new Date(d.getFullYear(),d.getMonth()+1,0)),weeks=dt(sun(last)).getTime();
+  let h='';
+  for(let i=0;i<42;i++){
+    const k=add(r.start,i);if(i%7===0&&dt(k).getTime()>weeks)break;
+    const v=sumOf(k),l=v?Math.min(5,Math.floor(v/60)+1):0;
+    h+=`<button type="button" data-d="${k}" class="l${l}${k.startsWith(m)?'':' out'}${k===t?' now':''}" aria-pressed="${k===sel}" aria-label="${md(k)} ${v?long(v):'記録なし'}"><i>${dt(k).getDate()}</i><small>${v?hm(v):''}</small></button>`;
+  }
+  $('cal').innerHTML=h;
+
+  $('fd').textContent=md(sel)+(editing?'の記録を修正':k2(sel,t));
+  const list=(by[sel]||[]).slice().sort((a,b)=>(a.at||0)-(b.at||0)),ul=$('day');ul.textContent='';
+  for(const x of list){
+    const li=document.createElement('li');if(editing===x.id)li.className='ed';
+    li.innerHTML=`<i class="dot" style="background:var(--s${IDX[x.subject]+1})"></i><span>${SUB[IDX[x.subject]][1]}</span><b>${long(x.min)}</b><button type="button" data-a="e">修正</button><button type="button" data-a="x">削除</button>`;
+    li.querySelector('[data-a=e]').onclick=()=>edit(x);li.querySelector('[data-a=x]').onclick=()=>del(x);ul.append(li);
+  }
+  if(!list.length)ul.innerHTML=`<li class="empty">${loaded?'この日の記録はまだありません。':'読み込み中…'}</li>`;
+
+  const w0=sun(sel),w6=add(w0,6),wd=[0,1,2,3,4,5,6].map(i=>add(w0,i)),wrows=rows.filter(x=>x.date>=w0&&x.date<=w6);
+  const wt=total(wrows),p0=add(w0,-7),pt=total(rows.filter(x=>x.date>=p0&&x.date<w0));
+  const a=dt(w0),b=dt(w6);
+  $('wk').textContent=(a.getMonth()+1)+'/'+a.getDate()+'（日）〜 '+(b.getMonth()+1)+'/'+b.getDate()+'（土）';
+  $('wt').innerHTML=loaded?bigHtml(wt):'–';
+  $('wc').textContent=!loaded?'':pt?'前の週より'+(wt===pt?'増減なし':long(Math.abs(wt-pt))+(wt>pt?'多い':'少ない')):'前の週の記録はありません';
+  const max=Math.max(60,...wd.map(sumOf));
+  $('bars').innerHTML=wd.map((k,i)=>{
+    const v=sumOf(k),s=bySub(by[k]||[]);
+    const seg=s.map((n,j)=>n?`<i style="height:${n/max*158}px;background:var(--s${j+1})"></i>`:'').reverse().join('');
+    return `<button type="button" data-d="${k}" aria-pressed="${k===sel}" aria-label="${md(k)} ${v?long(v)+'、'+s.map((n,j)=>n?SUB[j][1]+long(n):'').filter(Boolean).join('、'):'記録なし'}"><div class="col">${v?`<em>${hm(v)}</em>`:''}${seg}</div><span>${W[i]}<br>${dt(k).getDate()}</span></button>`}).join('');
+  $('wl').innerHTML=bySub(wrows).map((n,j)=>`<li${n?'':' class="z"'}><i class="dot" style="background:var(--s${j+1})"></i><span>${SUB[j][1]}</span><b>${n?long(n):'0分'}</b></li>`).join('');
+
+  $('mh').textContent=(d.getMonth()+1)+'月の科目別';
+  $('mt').innerHTML=loaded?bigHtml(mt):'–';
+  $('mc').textContent=loaded&&days?days+'日学習、学習した日の平均は'+long(Math.round(mt/days)):'';
+  const ms=bySub(mrows),mm=Math.max(1,...ms);
+  $('ml').innerHTML=ms.map((n,j)=>`<li${n?'':' class="z"'}><i class="dot" style="background:var(--s${j+1})"></i><span>${SUB[j][1]}</span><b>${n?long(n)+'（'+Math.round(n/mt*100)+'%）':'0分'}</b><div class="tr">${n?`<i style="width:${n/mm*100}%;background:var(--s${j+1})"></i>`:''}</div></li>`).join('');
+  if(fday)$(fbox)?.querySelector(`[data-d="${fday}"]`)?.focus({preventScroll:true});
+  $('save').disabled=!store||!loaded||busy;
+  $('save').textContent=busy?'保存中…':editing?'修正を保存':'記録する';$('stop').hidden=!editing;
+}
+function k2(k,t){return k===t?' 今日':''}
+function bySub(r){const s=SUB.map(()=>0);for(const x of r)s[IDX[x.subject]]+=x.min;return s}
+
+function go(k){if(k!==sel&&editing)endEdit();sel=k;$('err').textContent='';watch();render()}
+function month(n){const d=dt(sel),x=key(new Date(d.getFullYear(),d.getMonth()+n,1)),t=now();go(x.slice(0,7)===t.slice(0,7)?t:x)}
+function setUnit(u){unit=u;pref.set('unit',u);
+  for(const b of document.querySelectorAll('[data-u]'))b.setAttribute('aria-pressed',b.dataset.u===u);
+  $('n').placeholder=u==='h'?'例 1.5':'例 90';
+  $('pre').innerHTML=(u==='h'?[.5,1,1.5,2]:[15,30,60,90]).map(v=>`<button type="button" data-v="${v}">${v}${u==='h'?'時間':'分'}</button>`).join('')}
+function edit(x){editing=x.id;setUnit('m');$('sub').value=x.subject;$('n').value=x.min;$('err').textContent='';render();$('f').scrollIntoView({block:'nearest'})}
+function endEdit(){editing=null;$('n').value='';$('err').textContent=''}
+
+const why=e=>e?.code==='quota_exceeded'?'保存できる件数の上限に達しました。古い記録を削除してください。':'保存できませんでした。通信状況を確認して、もう一度お試しください。';
+async function retry(fn){try{return await fn()}catch(e){if(e?.code!=='unavailable')throw e;await new Promise(r=>setTimeout(r,500+Math.random()*700));return fn()}}
+$('f').onsubmit=async e=>{
+  e.preventDefault();if(busy||!store||!loaded)return;
+  const raw=$('n').value.normalize('NFKC').trim(),v=/^\d*\.?\d+$/.test(raw)?Number(raw):NaN,min=Math.round(unit==='h'?v*60:v);
+  const old=editing&&rows.find(x=>x.id===editing);
+  const rest=total(rows.filter(x=>x.date===sel&&x.id!==editing));
+  const bad=!(min>=1)?'時間を数字で入力してください。':rest+min>1440?'1日の合計が24時間を超えます。数字と単位を確認してください。':'';
+  $('err').textContent=bad;if(bad){$('n').focus();return}
+  const rec={date:sel,subject:$('sub').value,min,at:old?.at||Date.now()},id=old?old.id:store.id();
+  busy=true;render();
+  try{await retry(()=>store.put(id,rec));pref.set('sub',rec.subject);endEdit();$('n').blur();toast(SUB[IDX[rec.subject]][1]+' '+long(min)+'を'+(old?'修正':'記録')+'しました')}
+  catch(x){$('err').textContent=why(x)}
+  busy=false;render();
+};
+async function del(x){
+  if(editing===x.id)endEdit();
+  try{await retry(()=>store.del(x.id));toast('記録を削除しました',async()=>{const{id,...r}=x;try{await retry(()=>store.put(id,r));toast('元に戻しました')}catch(e){toast(why(e))}})}
+  catch{toast('削除できませんでした。もう一度お試しください。')}
+}
+let tt=0;
+function toast(t,undo){const e=$('toast');e.firstElementChild.textContent=t;const b=e.lastElementChild;b.hidden=!undo;b.onclick=()=>{e.hidden=true;undo?.()};e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,undo?7000:2500)}
+
+// 保存先：この端末のブラウザ内（localStorage）。外部への送信は行わない
+const K='sl-data';let notify=null;
+const rd=()=>JSON.parse(localStorage.getItem(K)||'{}'),wr=o=>{localStorage.setItem(K,JSON.stringify(o));notify?.()};
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const local={
+  id:newId,
+  put:async(i,r)=>{const o=rd();o[i]=r;wr(o);navigator.storage?.persist?.().catch(()=>{})},
+  del:async i=>{const o=rd();delete o[i];wr(o)},
+  watch:(a,b,f)=>{notify=()=>f(Object.entries(rd()).filter(([,r])=>r.date>=a&&r.date<=b).map(([id,r])=>({...r,id})),true);notify();return()=>{notify=null}}};
+addEventListener('storage',e=>{if(e.key===K)notify?.()});
+
+// バックアップ
+const okDate=k=>typeof k==='string'&&/^\d{4}-\d\d-\d\d$/.test(k)&&key(dt(k))===k;
+const okRec=r=>r&&okDate(r.date)&&typeof r.subject==='string'&&Object.hasOwn(IDX,r.subject)&&Number.isInteger(r.min)&&r.min>0&&r.min<=1440;
+function backupInfo(t){const l=pref.get('backup');$('bs').textContent=t||(l?'前回の書き出し：'+md(l):'まだ書き出していません')}
+async function exportData(){
+  const data=rd(),n=Object.keys(data).length;if(!n)return backupInfo('書き出す記録がまだありません。');
+  const name='学習時間ノート_'+now()+'.json',file=new File([JSON.stringify({app:'study-log',version:1,records:data},null,1)],name,{type:'application/json'});
+  if('standalone' in navigator&&navigator.canShare?.({files:[file]})){
+    try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')backupInfo('書き出せませんでした。もう一度お試しください。');return}
+  }else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+  pref.set('backup',now());backupInfo(n+'件の記録を書き出しました');
+}
+async function importData(f){
+  let src;try{src=JSON.parse(await f.text())}catch{}
+  if(src?.app!=='study-log'||!src.records||typeof src.records!=='object')return backupInfo('このアプリのバックアップファイルではありません。');
+  const before=rd(),o={...before};let n=0,skip=0,same=0;
+  for(const[id,r]of Object.entries(src.records)){
+    if(!/^[a-z0-9]{1,40}$/i.test(id)||!okRec(r)){skip++;continue}
+    if(Object.hasOwn(o,id)){same++;continue}
+    o[id]={date:r.date,subject:r.subject,min:r.min,at:Number.isFinite(r.at)?r.at:0};n++;
+  }
+  try{wr(o)}catch{return backupInfo('保存できませんでした。端末の空き容量を確認してください。')}
+  backupInfo(n+'件を読み込みました'+(same?'（登録済みの'+same+'件はそのまま）':'')+(skip?'（読めない'+skip+'件を除外）':''));
+}
+function boot(){
+  if(navigator.standalone===false)$('hint').hidden=false;
+  try{rd();store=local;watch()}catch{note('保存された記録を読み込めません。ブラウザの設定で、プライベートブラウズやCookieのブロックを解除してください。')}
+  render();backupInfo();
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+$('sub').innerHTML=SUB.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join('');
+if(pref.get('sub') in IDX)$('sub').value=pref.get('sub');
+setUnit(unit);
+for(const i of['cal','bars'])$(i).onclick=e=>{const b=e.target.closest('[data-d]');if(b)go(b.dataset.d)};
+document.querySelector('.unit').onclick=e=>{const b=e.target.closest('[data-u]');if(b)setUnit(b.dataset.u)};
+$('pre').onclick=e=>{const b=e.target.closest('[data-v]');if(b){$('n').value=b.dataset.v;$('err').textContent=''}};
+$('stop').onclick=()=>{endEdit();render()};
+$('pm').onclick=()=>month(-1);$('nm').onclick=()=>month(1);$('today').onclick=()=>go(now());
+$('pw').onclick=()=>go(add(sel,-7));$('nw').onclick=()=>go(add(sel,7));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const t=now();if(t!==seenToday){const was=sel===seenToday;seenToday=t;if(was&&!editing)go(t);else render()}});
+$('ex').onclick=exportData;$('im').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await importData(f)};
+render();boot();
+}
+</script>
+</body>
+</html>
