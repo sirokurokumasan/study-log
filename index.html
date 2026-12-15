@@ -36,7 +36,7 @@ header :focus-visible{outline-color:#fff}
 .mon strong{font-size:32px;font-weight:900;line-height:1.1;margin-right:auto;white-space:nowrap}
 .nav{border:0;background:none;min-width:44px;height:44px;padding:0 8px;font-weight:700}
 .nav svg{display:block;margin:auto}
-#sum{font-size:16px}#sum b{font-size:21px;font-weight:900}
+.sums{display:flex;flex-wrap:wrap;gap:0 24px}.sums b{font-size:21px;font-weight:900}
 main{display:grid;gap:36px;padding-block:14px calc(48px + env(safe-area-inset-bottom,0px))}
 #note{background:var(--mark);color:#14203d;padding:10px 0;font-size:15px}
 .cal,.dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
@@ -100,7 +100,7 @@ ul{list-style:none;margin:0;padding:0}
     <button class="nav" id="today" type="button">今日</button>
     <button class="nav" id="pm" type="button" aria-label="前の月"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="3"><path d="M13 3 6 10l7 7"/></svg></button>
     <button class="nav" id="nm" type="button" aria-label="次の月"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="3"><path d="m7 3 7 7-7 7"/></svg></button></div>
-  <p id="sum"></p>
+  <div class="sums"><p id="sum"></p><p id="all"></p></div>
 </div></header>
 <div id="hint" hidden><div class="wrap"><b>先にホーム画面へ追加してください。</b><br>共有ボタン →「ホーム画面に追加」を選び、できたアイコンから開いて記録します。Safariで付けた記録は、アイコンから開いたアプリには引き継がれません。</div></div>
 <div id="note" role="status" hidden><div class="wrap"></div></div>
@@ -132,6 +132,10 @@ ul{list-style:none;margin:0;padding:0}
     <section aria-label="月の科目別学習時間">
       <h2 id="mh"></h2><p class="big" id="mt"></p><p class="cmp" id="mc"></p>
       <ul class="list" id="ml"></ul>
+    </section>
+    <section aria-label="累計の科目別学習時間">
+      <h2>これまでの累計</h2><p class="big" id="at"></p><p class="cmp" id="ac"></p>
+      <ul class="list" id="al"></ul>
     </section>
     <section aria-label="バックアップ">
       <h2>バックアップ</h2>
@@ -228,12 +232,22 @@ function render(){
   $('mh').textContent=(d.getMonth()+1)+'月の科目別';
   $('mt').innerHTML=loaded?bigHtml(mt):'–';
   $('mc').textContent=loaded&&days?days+'日学習、学習した日の平均は'+long(Math.round(mt/days)):'';
-  const ms=bySub(mrows),mm=Math.max(1,...ms);
-  $('ml').innerHTML=ms.map((n,j)=>`<li${n?'':' class="z"'}><i class="dot" style="background:var(--s${j+1})"></i><span>${SUB[j][1]}</span><b>${n?long(n)+'（'+Math.round(n/mt*100)+'%）':'0分'}</b><div class="tr">${n?`<i style="width:${n/mm*100}%;background:var(--s${j+1})"></i>`:''}</div></li>`).join('');
+  shares('ml',mrows,mt);
+
+  const every=allRows(),at=total(every),dates=every.map(x=>x.date).sort();
+  $('all').innerHTML=loaded?'累計 <b>'+long(at)+'</b>':'';
+  $('at').innerHTML=loaded?bigHtml(at):'–';
+  $('ac').textContent=dates.length?dt(dates[0]).getFullYear()+'年'+md(dates[0])+'から、'+new Set(dates).size+'日学習':'';
+  shares('al',every,at);
   if(fday)$(fbox)?.querySelector(`[data-d="${fday}"]`)?.focus({preventScroll:true});
   $('save').disabled=!store||!loaded||busy;
   $('save').textContent=busy?'保存中…':editing?'修正を保存':'記録する';$('stop').hidden=!editing;
 }
+function shares(id,r,sum){
+  const s=bySub(r),m=Math.max(1,...s);
+  $(id).innerHTML=s.map((n,j)=>`<li${n?'':' class="z"'}><i class="dot" style="background:var(--s${j+1})"></i><span>${SUB[j][1]}</span><b>${n?long(n)+'（'+Math.round(n/sum*100)+'%）':'0分'}</b><div class="tr">${n?`<i style="width:${n/m*100}%;background:var(--s${j+1})"></i>`:''}</div></li>`).join('');
+}
+function allRows(){return store?Object.values(rd()).filter(okRec):[]}
 function k2(k,t){return k===t?' 今日':''}
 function bySub(r){const s=SUB.map(()=>0);for(const x of r)s[IDX[x.subject]]+=x.min;return s}
 

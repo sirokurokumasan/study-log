@@ -1,6 +1,6 @@
 // アプリのファイルを端末に保存し、圏外でも開けるようにする。
 // ファイルを更新して公開するときは VERSION を変えること。
-const VERSION = 'study-log-1';
+const VERSION = 'study-log-2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION)
